@@ -7,8 +7,15 @@ from contextlib import asynccontextmanager
 from .config import settings
 from .memory.database import init_db
 from .memory.memory_manager import MemoryManager
-from .models.api import ResearchRequest, MemoryResponse, HealthResponse
+from .models.api import (
+    ResearchRequest, MemoryResponse, HealthResponse,
+    AdvisorChatRequest, AdvisorChatResponse,
+    CostEstimatorCalculateRequest
+)
+from .models.report import StartupCostEstimator
 from .services.event_stream import SSEManager
+from .services.advisor_service import AdvisorService
+from .services.cost_service import CostCalculatorService
 from .agent.engine import StartupIntelAgent
 
 @asynccontextmanager
@@ -20,8 +27,8 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="StartupIntel API",
-    description="Autonomous Startup Intelligence Agent with Plan, Tools, Memory, and Re-planning",
-    version="1.0.0",
+    description="Autonomous Startup Intelligence Agent with Plan, Tools, Memory, Re-planning, and Legal/Readiness Engine",
+    version="1.1.0",
     lifespan=lifespan
 )
 
@@ -40,7 +47,8 @@ async def health_check():
         status="healthy",
         search_provider=settings.SEARCH_PROVIDER,
         llm_provider=settings.LLM_PROVIDER,
-        database_connected=True
+        database_connected=True,
+        version="1.1.0"
     )
 
 @app.post("/api/research/stream")
@@ -62,6 +70,32 @@ async def research_stream(request: ResearchRequest):
             "Connection": "keep-alive",
             "X-Accel-Buffering": "no"
         }
+    )
+
+@app.post("/api/advisor/chat", response_model=AdvisorChatResponse)
+async def advisor_chat(request: AdvisorChatRequest):
+    """
+    'Should I Build This Now?' AI Strategic Chat Box & Decision Endpoint
+    """
+    return await AdvisorService.analyze_founder_query(
+        question=request.question,
+        startup_context=request.startup_context or ""
+    )
+
+@app.post("/api/estimator/calculate", response_model=StartupCostEstimator)
+async def calculate_costs(request: CostEstimatorCalculateRequest):
+    """
+    Interactive Startup Cost Estimator calculation endpoint
+    """
+    return CostCalculatorService.calculate_costs(
+        industry=request.industry,
+        business_type=request.business_type,
+        location=request.location,
+        founders_count=request.founders_count,
+        employees_count=request.employees_count,
+        office_type=request.office_type,
+        tech_stack_tier=request.tech_stack_tier,
+        monthly_marketing_budget=request.monthly_marketing_budget
     )
 
 @app.get("/api/memory")

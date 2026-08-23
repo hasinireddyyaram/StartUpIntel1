@@ -1,11 +1,12 @@
 import React from 'react';
-import { Sparkles, Brain, Database, RefreshCw } from 'lucide-react';
+import { Sparkles, Brain, Database, RefreshCw, Scale } from 'lucide-react';
 
 interface HeaderProps {
   isStreaming: boolean;
   statusMessage: string;
   memoryCount: number;
   onClearMemory: () => void;
+  onOpenLegalPolicies?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -13,10 +14,11 @@ export const Header: React.FC<HeaderProps> = ({
   statusMessage,
   memoryCount,
   onClearMemory,
+  onOpenLegalPolicies,
 }) => {
   return (
     <header className="border-b border-slate-800 bg-[#0d1424]/90 backdrop-blur-md sticky top-0 z-40 px-6 py-4">
-      <div className="max-w-7xl mx-auto flex items-center justify-between">
+      <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
         {/* Brand */}
         <div className="flex items-center space-x-3">
           <div className="h-10 w-10 rounded-xl bg-gradient-to-tr from-brand-600 to-emerald-400 flex items-center justify-center shadow-lg shadow-brand-500/20">
@@ -37,13 +39,25 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
         </div>
 
-        {/* Live Status & Memory Badge */}
-        <div className="flex items-center space-x-4">
+        {/* Live Status, Memory Badge & Legal Button */}
+        <div className="flex items-center space-x-3 flex-wrap justify-end">
           {isStreaming && (
             <div className="flex items-center space-x-2 px-3 py-1.5 rounded-full bg-brand-500/10 border border-brand-500/30 text-brand-400 text-xs font-medium animate-pulse">
               <span className="w-2 h-2 rounded-full bg-brand-500 animate-ping" />
               <span>{statusMessage || 'Agent executing workflow...'}</span>
             </div>
+          )}
+
+          {/* Legal / Policy Modal Trigger */}
+          {onOpenLegalPolicies && (
+            <button
+              onClick={onOpenLegalPolicies}
+              className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700/60 hover:border-brand-500/40 text-xs text-slate-300 hover:text-white transition-all shadow-sm"
+              title="View StartupIntel Terms, Privacy Policy (DPDP 2023), and Disclaimers"
+            >
+              <Scale className="h-3.5 w-3.5 text-brand-400" />
+              <span>Legal & Policies</span>
+            </button>
           )}
 
           {/* SQLite Memory Counter */}

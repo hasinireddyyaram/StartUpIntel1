@@ -7,9 +7,11 @@ import { OpportunityScoreCard } from './components/OpportunityScoreCard';
 import { ReportView } from './components/ReportView';
 import { MemorySidebar } from './components/MemorySidebar';
 import { SourcesList } from './components/SourcesList';
+import { FloatingAdvisorChat } from './components/FloatingAdvisorChat';
+import { TermsPrivacyModal } from './components/TermsPrivacyModal';
 import { useAgentStream } from './hooks/useAgentStream';
 import { MemoryItem } from './types/agent';
-import { Compass, Wrench, Database, Sparkles, RefreshCw, Zap } from 'lucide-react';
+import { Compass, Wrench, Database, Sparkles, RefreshCw, Zap, Shield, Scale } from 'lucide-react';
 
 export default function App() {
   const {
@@ -28,6 +30,9 @@ export default function App() {
 
   const [allMemories, setAllMemories] = useState<MemoryItem[]>([]);
   const [currentSessionId] = useState<string>(() => 'session_' + Math.random().toString(36).substring(7));
+  const [currentQuestion, setCurrentQuestion] = useState<string>('');
+  const [isLegalModalOpen, setIsLegalModalOpen] = useState<boolean>(false);
+  const [legalModalTab, setLegalModalTab] = useState<'terms' | 'privacy' | 'cookies' | 'disclaimer'>('terms');
 
   // Load memories on mount and when research completes
   const fetchMemories = async () => {
@@ -65,19 +70,26 @@ export default function App() {
   };
 
   const handleSearch = (question: string) => {
+    setCurrentQuestion(question);
     startResearch(question, currentSessionId);
+  };
+
+  const openLegalModal = (tab: 'terms' | 'privacy' | 'cookies' | 'disclaimer' = 'terms') => {
+    setLegalModalTab(tab);
+    setIsLegalModalOpen(true);
   };
 
   const hasStarted = plan.length > 0 || trace.length > 0 || isStreaming;
 
   return (
-    <div className="min-h-screen bg-[#080d1a] text-slate-100 flex flex-col selection:bg-brand-500 selection:text-black">
+    <div className="min-h-screen bg-[#080d1a] text-slate-100 flex flex-col selection:bg-brand-500 selection:text-black relative">
       {/* Top Header Navigation */}
       <Header
         isStreaming={isStreaming}
         statusMessage={statusMessage}
         memoryCount={allMemories.length}
         onClearMemory={handleClearMemory}
+        onOpenLegalPolicies={() => openLegalModal('terms')}
       />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full flex-1">
@@ -87,7 +99,7 @@ export default function App() {
             Autonomous <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-400 to-emerald-300">Startup Intelligence</span> Agent
           </h2>
           <p className="mt-2 text-sm text-slate-400 max-w-2xl mx-auto">
-            Dynamic research planning, multi-tool execution, cross-session memory recall, and evidence-based opportunity evaluation.
+            Dynamic research planning, multi-tool execution, cross-session memory recall, compliance checklists, and evidence-based decision support.
           </p>
         </div>
 
@@ -180,7 +192,7 @@ export default function App() {
                 <OpportunityScoreCard score={opportunityScore} />
               )}
 
-              {/* Full Executive Report */}
+              {/* Full Executive Report with all Add-on Feature Tabs */}
               {finalReport && (
                 <ReportView report={finalReport} />
               )}
@@ -203,11 +215,53 @@ export default function App() {
         )}
       </main>
 
+      {/* Floating "Ask StartupIntel" AI Chat Advisor Box */}
+      <FloatingAdvisorChat currentQuestion={currentQuestion} />
+
+      {/* Legal & Policy Modal */}
+      <TermsPrivacyModal
+        isOpen={isLegalModalOpen}
+        onClose={() => setIsLegalModalOpen(false)}
+        initialTab={legalModalTab}
+      />
+
       {/* Footer */}
       <footer className="border-t border-slate-900 bg-slate-950 py-6 px-4 text-center text-xs text-slate-500">
-        <p>
-          StartupIntel — Built for Hackathon Track 1: Agent Hub (Plan • Use Tools • Remember • Execute • Re-Plan)
-        </p>
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+          <p>
+            StartupIntel — Built for Hackathon Track 1: Agent Hub (Plan • Use Tools • Remember • Execute • Re-Plan)
+          </p>
+
+          <div className="flex items-center space-x-4 text-[11px] text-slate-400">
+            <button
+              onClick={() => openLegalModal('terms')}
+              className="hover:text-brand-400 transition-colors"
+            >
+              Terms of Service
+            </button>
+            <span>•</span>
+            <button
+              onClick={() => openLegalModal('privacy')}
+              className="hover:text-brand-400 transition-colors"
+            >
+              Privacy Policy (DPDP 2023)
+            </button>
+            <span>•</span>
+            <button
+              onClick={() => openLegalModal('cookies')}
+              className="hover:text-brand-400 transition-colors"
+            >
+              Cookie Policy
+            </button>
+            <span>•</span>
+            <button
+              onClick={() => openLegalModal('disclaimer')}
+              className="hover:text-brand-400 transition-colors"
+            >
+              Disclaimer
+            </button>
+          </div>
+        </div>
       </footer>
     </div>
   );
